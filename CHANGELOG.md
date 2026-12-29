@@ -1,0 +1,28 @@
+# Changelog
+
+## [2.0.0] - 2026-12-29
+
+### Added
+
+- WHOIS, RDAP and SSL certificate lookup service with Turkish and English pages, a JSON API, two MCP servers and an admin panel.
+- The database connection can come from the `MYSQL_*` settings of a hosting platform.
+- A shared link shows a large cover image in the language of the page.
+- The cover image of a shared result page shows the domain that was looked up. The cover of the home page shows the site where the link was shared.
+- The page footer shows the version number, and the MCP servers report the same number.
+
+### Changed
+
+- Browsers that opened the site once use only HTTPS from then on.
+- The web server refuses database dumps, logs and editor backups.
+- Private files of every folder stay out of the Docker image.
+- The image files are smaller and look the same (#1).
+- The README describes the current site, the production setup and the move to another domain.
+- The project has the MIT license.
+- CI starts from the branch `main`.
+- The migration test removes its database volumes at the end.
+- Git ignores database dumps in the top directory.
+
+### Fixed
+
+- The admin panel opens after a login that started from a link on another site.
+- The migration files stay in the image when a builder applies ignore patterns to every folder.
