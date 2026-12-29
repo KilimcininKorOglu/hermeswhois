@@ -3,6 +3,9 @@ RewriteEngine On
 # A manual setup serves the repository directory, so refuse hidden files and files that are not part of the site.
 RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
 RewriteRule ^((docker-data|migrations)(/.*)?|migrate\.php|Dockerfile|Makefile|[^/]+\.(sql|md|yml))$ - [F,NC]
+# Dumps, logs and editor backups in any folder. Only real files, because the domain of a result page can end like one.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule (~|\.(sql|dump|bak|orig|log)(\.gz)?)$ - [F,NC]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
