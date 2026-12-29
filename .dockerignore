@@ -1,15 +1,37 @@
+# The image serves its whole directory, so only files that the site needs may enter it.
+# A pattern without **/ matches only in the top directory.
 # The Dockerfile stays in the context, because some build servers read it from there.
-.*
-*.md
-*.code-workspace
-*.log
+
+# Hidden files: git, CI, editor and tool settings, .env
+**/.*
+
+# Documents, build files and local data
+**/*.md
 Makefile
-docker-compose.yml
+docker-compose*.yml
 docker-data
 design-*.html
+
+# Database dumps. The files in migrations/ stay, because migrate.php runs them.
+*.sql
+*.sql.gz
+*.dump
+
+# Logs, editor backups and files of the operating system
+**/*.log
+**/*~
+**/*.bak
+**/*.orig
+**/*.code-workspace
+**/__MACOSX
+**/Desktop.ini
+**/Thumbs.db
+
+# Folders of local tools
 helper-project
 helper-projects
 memory-bank
+sast
 node_modules
 vendor
 
