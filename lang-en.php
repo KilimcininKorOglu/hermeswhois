@@ -13,6 +13,7 @@ return [
     'main_menu' => 'Main menu',
     'home' => 'Home',
     'credit' => 'This page was written by hand, carried on a floppy disk and uploaded by modem.',
+    'version' => 'Version',
 
     'whois_heading' => 'WHOIS lookup',
     'whois_description' => 'WHOIS lookup: see who registered a domain, when it expires and which registrar holds it.',

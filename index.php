@@ -223,7 +223,7 @@ render_page_start($pageTitle, t($pageType . '_description'), $pagePaths, $pageDo
   </div>
 
   <footer class="site-foot">
-    <p><?php echo e(t('credit')); ?></p>
+<?php render_credit(); ?>
 <?php render_privacy_link(); ?>
     <button class="btn ticker-switch" type="button" id="ticker-switch"><?php echo e(t('script')['stopTicker']); ?></button>
   </footer>

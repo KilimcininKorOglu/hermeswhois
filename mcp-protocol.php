@@ -199,7 +199,7 @@ function mcp_initialize(array $server, array $params): array
 
 function mcp_server_info(array $server): array
 {
-    return ['name' => $server['name'], 'title' => $server['title'], 'version' => '1.0.0'];
+    return ['name' => $server['name'], 'title' => $server['title'], 'version' => APP_VERSION];
 }
 
 function mcp_old_result(array $server, string $method, array $params): array

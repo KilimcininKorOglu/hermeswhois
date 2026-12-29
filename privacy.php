@@ -32,7 +32,7 @@ render_site_nav(PRIVACY_PATHS[LANGUAGE]);
   </main>
 
   <footer class="site-foot">
-    <p><?php echo e(t('credit')); ?></p>
+<?php render_credit(); ?>
   </footer>
 </div>
 </body>

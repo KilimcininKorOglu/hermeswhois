@@ -13,6 +13,7 @@ return [
     'main_menu' => 'Ana menü',
     'home' => 'Ana sayfa',
     'credit' => 'Bu sayfa elle yazıldı, disketle taşındı, modemle yüklendi.',
+    'version' => 'Sürüm',
 
     'whois_heading' => 'WHOIS sorgulama',
     'whois_description' => 'WHOIS sorgulama: alan adını kim kaydetmiş, ne zaman bitiyor, hangi firmada kayıtlı.',

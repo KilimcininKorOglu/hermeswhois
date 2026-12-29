@@ -148,6 +148,17 @@ function home_path(): string
     return LANGUAGE === 'en' ? '/en' : '/';
 }
 
+/**
+ * Prints the texts that the footer of every page shows.
+ */
+function render_credit(): void
+{
+    ?>
+    <p><?php echo e(t('credit')); ?></p>
+    <p><?php echo e(t('version') . ' ' . APP_VERSION); ?></p>
+    <?php
+}
+
 function render_privacy_link(): void
 {
     ?>

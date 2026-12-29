@@ -1,5 +1,8 @@
 <?php
 
+// The release number. The page footer shows it and the MCP servers report it.
+const APP_VERSION = '1.0.0';
+
 $debug = filter_var(getenv('DEBUG'), FILTER_VALIDATE_BOOLEAN);
 
 // DEBUG only shows the errors to the visitor. The PHP error log always gets them.

@@ -78,7 +78,7 @@ render_site_nav(GUIDE_PATHS[LANGUAGE]);
   </main>
 
   <footer class="site-foot">
-    <p><?php echo e(t('credit')); ?></p>
+<?php render_credit(); ?>
 <?php render_privacy_link(); ?>
   </footer>
 </div>
