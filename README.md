@@ -221,6 +221,27 @@ Proxy, HTTPS isteklerinde `X-Forwarded-Proto: https` başlığını göndermelid
 
 Sunucunun dışarıya TCP/43 (WHOIS) ve TCP/443 (IANA, RDAP ve SSL) bağlantısı açık olmalıdır.
 
+### Alan Adını Değiştirme
+
+Kodda sabit bir site adresi yoktur, bütün adresler `SITE_URL` değerinden üretilir. Veritabanı aynı kalır, kayıtları taşımak gerekmez.
+
+1. Yeni alan adının DNS kaydını sunucuya yönlendirin.
+2. Yeni alan adını proxy'ye veya web sunucusuna ekleyin ve SSL sertifikasını alın.
+3. `SITE_URL` değerini yeni adresle değiştirin ve uygulamayı yeniden başlatın. Eski değer kalırsa admin paneli yeni adresten girişi reddeder, `sitemap.xml` ve paylaşım bağlantıları da eski adresi gösterir.
+4. Eski alan adını, sayfa yolunu ve parametreleri koruyarak HTTP 301 ile yenisine yönlendirin. Örneğin `/whois/example.com` yeni sitede de `/whois/example.com` adresine gitmelidir.
+5. Bu README'deki canlı site, API ve MCP adreslerini güncelleyin.
+
+Yönlendirmeyi ve eski alan adının SSL sertifikasını en az bir yıl açık tutun. Paylaşılmış bağlantılar ve arama sonuçları bu sürede eski adresi kullanabilir. Siteyi daha önce açmış tarayıcılar da `Strict-Transport-Security` nedeniyle eski adrese yalnızca HTTPS ile bağlanır.
+
+MCP istemcilerinde ve API kullanan programlarda adresi yenileyin, çünkü her program yönlendirmeyi izlemez. Admin panelinde yeni adresten yeniden giriş yapmak gerekir.
+
+Geçişten sonra şunları kontrol edin:
+
+- `/robots.txt` ve `/sitemap.xml` yeni adresi gösteriyor.
+- Bir WHOIS ve bir SSL sorgusu sonuç veriyor.
+- Admin paneline giriş yapılabiliyor.
+- Eski adresteki bir sonuç sayfası, yeni adresteki aynı sayfaya yönleniyor.
+
 ## Manuel Kurulum
 
 ### 1. Gereksinimler
