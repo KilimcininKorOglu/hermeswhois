@@ -99,7 +99,11 @@ function render_page_start(string $title, string $description, array $paths, boo
   <meta property="og:title" content="<?php echo e($title); ?>">
   <meta property="og:description" content="<?php echo e($description); ?>">
   <meta property="og:url" content="<?php echo e($site_url . $path); ?>">
-  <meta property="og:image" content="<?php echo asset_url('/images/mstile-310x310.png'); ?>">
+  <meta property="og:image" content="<?php echo asset_url('/images/share-' . LANGUAGE . '.png'); ?>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Hermes WHOIS">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:locale" content="<?php echo LANGUAGE === 'en' ? 'en_US' : 'tr_TR'; ?>">
   <meta name="apple-mobile-web-app-title" content="Hermes WHOIS">
   <meta name="application-name" content="Hermes WHOIS">
