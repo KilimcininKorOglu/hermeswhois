@@ -1,5 +1,5 @@
 # The image serves its whole directory, so only files that the site needs may enter it.
-# A pattern without **/ matches only in the top directory.
+# Docker matches a pattern without **/ only in the top directory, but other builders match it in every folder.
 # The Dockerfile stays in the context, because some build servers read it from there.
 
 # Hidden files: git, CI, editor and tool settings, .env
@@ -12,8 +12,7 @@ docker-compose*.yml
 docker-data
 design-*.html
 
-# Database dumps. The files in migrations/ stay, because migrate.php runs them.
-*.sql
+# Database dumps. Never add *.sql: some builders match it in every folder, and migrate.php needs migrations/*.sql.
 *.sql.gz
 *.dump
 
