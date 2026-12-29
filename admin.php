@@ -147,7 +147,9 @@ function admin_issue_cookie(string $username): void
         'path' => '/admin.php',
         'secure' => $config['cookie_secure'],
         'httponly' => true,
-        'samesite' => 'Strict',
+        // With Strict, a panel opened from a link on another site shows the login page again, in Firefox even after a login.
+        // Lax sends no cookie with a POST of another site, and every action is a POST.
+        'samesite' => 'Lax',
     ]);
 }
 
@@ -160,7 +162,7 @@ function admin_clear_cookie(): void
         'path' => '/admin.php',
         'secure' => $config['cookie_secure'],
         'httponly' => true,
-        'samesite' => 'Strict',
+        'samesite' => 'Lax',
     ]);
 }
 
