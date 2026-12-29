@@ -46,11 +46,16 @@ wait_for_database() {
 }
 
 # app ENGINE DATABASE [docker run arguments]
+# The two engines get the two sets of setting names: hosting platforms use MYSQL_*, the Compose file uses DB_*.
 app() {
-    local engine=$1 database=$2
+    local engine=$1 database=$2 settings
     shift 2
-    docker run --network "$RUN" -e DB_HOST="$RUN-$engine" -e DB_USER=root -e DB_PASS=root -e DB_NAME="$database" \
-        -e SITE_URL=http://localhost:8080 -e DEBUG=false "$@"
+    if [ "$engine" = mysql ]; then
+        settings=(-e "MYSQL_HOST=$RUN-mysql" -e MYSQL_PORT=3306 -e MYSQL_USER=root -e MYSQL_PASSWORD=root -e "MYSQL_DATABASE=$database")
+    else
+        settings=(-e "DB_HOST=$RUN-mariadb" -e DB_USER=root -e DB_PASS=root -e "DB_NAME=$database")
+    fi
+    docker run --network "$RUN" "${settings[@]}" -e SITE_URL=http://localhost:8080 -e DEBUG=false "$@"
 }
 
 # DomainStatusTimestamp is a column of old databases that nothing uses; an upgrade does not delete it.

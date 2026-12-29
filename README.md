@@ -70,6 +70,8 @@ curl "http://localhost:8560/health.php"
 | `ADMIN_COOKIE_TTL`    | `31536000`                         | Admin cookie geçerlilik süresi, saniye cinsinden      |
 | `ADMIN_COOKIE_SECURE` | Otomatik                           | `true` ise cookie yalnızca HTTPS üzerinden gönderilir |
 
+`DB_PORT` isteğe bağlıdır, boşsa `3306` kullanılır. Bir `DB_*` değeri boşsa `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD` ve `MYSQL_DATABASE` okunur. Böylece bu adları kullanan bir hosting platformunda ek ayar gerekmez.
+
 ### Admin Panel
 
 Admin paneli tek dosyalı `admin.php` üzerinden çalışır. Giriş, çıkış, dashboard, log arama, audit log, cache temizleme, rate-limit görünürlüğü ve ayar ekranı aynı endpoint'e yapılan AJAX istekleriyle yönetilir.

@@ -7,10 +7,12 @@ error_reporting(E_ALL);
 ini_set('log_errors', 1);
 ini_set('display_errors', $debug ? 1 : 0);
 
-$db_host = getenv('DB_HOST');
-$db_user = getenv('DB_USER');
-$db_pass = getenv('DB_PASS');
-$db_name = getenv('DB_NAME');
+// Hosting platforms give a managed database under the MYSQL_* names. A DB_* value comes first.
+$db_host = getenv('DB_HOST') ?: getenv('MYSQL_HOST');
+$db_port = (int) (getenv('DB_PORT') ?: getenv('MYSQL_PORT') ?: 3306);
+$db_user = getenv('DB_USER') ?: getenv('MYSQL_USER');
+$db_pass = getenv('DB_PASS') ?: getenv('MYSQL_PASSWORD');
+$db_name = getenv('DB_NAME') ?: getenv('MYSQL_DATABASE');
 $site_url = getenv('SITE_URL');
 $trusted_proxies = array_filter(array_map('trim', explode(',', (string) getenv('TRUSTED_PROXIES'))));
 
@@ -148,13 +150,13 @@ function start_visitor_session(): void
  */
 function db_connect(int $readTimeout = 5): mysqli
 {
-    global $db_host, $db_user, $db_pass, $db_name;
+    global $db_host, $db_port, $db_user, $db_pass, $db_name;
 
     $conn = mysqli_init();
     $conn->options(MYSQLI_OPT_CONNECT_TIMEOUT, 3);
     $conn->options(MYSQLI_OPT_READ_TIMEOUT, $readTimeout);
     // The warning would break the JSON when DEBUG is on; the exception holds the same details.
-    @$conn->real_connect($db_host, $db_user, $db_pass, $db_name);
+    @$conn->real_connect($db_host, $db_user, $db_pass, $db_name, $db_port);
 
     return $conn;
 }
