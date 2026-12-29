@@ -277,7 +277,7 @@ Süresi dolan WHOIS kayıtları silinmez, yeni sorgular geldikçe `whois_archive
 
 Yeni bir şema değişikliği için `migrations/` klasörüne sıradaki numarayla yeni bir dosya ekleyin. Daha önce çalışmış bir dosyayı değiştirmeyin. `make test-migrations` komutu, migrasyonları boş bir veritabanında ve ilk sürümün veritabanında, MySQL 9 ve MariaDB 11.4 ile dener.
 
-`master` branch'ine her push'ta GitHub Actions aynı testi çalıştırır. Testler geçerse commit `production` branch'ine taşınır. Sunucunuz yalnızca bu branch'i deploy ederse hatalı bir migrasyon canlıya ulaşmaz.
+`main` branch'ine her push'ta GitHub Actions aynı testi çalıştırır. Testler geçerse commit `production` branch'ine taşınır. Sunucunuz yalnızca bu branch'i deploy ederse hatalı bir migrasyon canlıya ulaşmaz.
 
 Veritabanının veriye ayırdığı bellek (`innodb_buffer_pool_size`) varsayılan olarak 128 MB'dır. Milyonlarca kayıtta, sunucuda boş RAM varsa bu değeri büyütün.
 

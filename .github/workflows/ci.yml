@@ -1,11 +1,11 @@
 name: CI
 
-# A push to master is tested first. When every check passes, the same commit goes to the branch "production",
+# A push to main is tested first. When every check passes, the same commit goes to the branch "production",
 # and the server deploys only that branch. So a broken migration cannot reach the live database.
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 permissions:
