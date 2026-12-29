@@ -337,9 +337,14 @@ h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
 .error { color: var(--color-error); font-size: 12px; font-weight: 700; }
 .error:empty { display: none; }
 
+/* The rows share the columns of the table, so the longest label sets the width for all of them. */
+.form-table { display: grid; grid-template-columns: minmax(170px, max-content) minmax(0, 1fr); }
+
 .form-table > * {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
+  grid-column: 1 / -1;
+  grid-template-columns: 210px minmax(0, 1fr); /* For browsers without subgrid. */
+  grid-template-columns: subgrid;
   border-bottom: 1px solid var(--color-outline-variant);
 }
 
@@ -498,7 +503,7 @@ td.num, td.time { font: 700 12px/var(--line-height) var(--font-mono); white-spac
   .segmented .btn { flex: 1; }
   .code { flex-direction: column; align-items: stretch; }
   .code .btn { width: 100%; }
-  .form-table > * { grid-template-columns: minmax(0, 1fr); }
+  .form-table, .form-table > * { grid-template-columns: minmax(0, 1fr); }
   .form-table label, .form-table dt { padding: 4px 8px; border-right: 0; text-align: left; }
 }
 
