@@ -12,7 +12,8 @@ readonly IMAGE="$RUN"
 broken=$(mktemp -d)
 
 cleanup() {
-    docker rm -f "$RUN-mysql" "$RUN-mariadb" "$RUN-site" >/dev/null 2>&1 || true
+    # -v also removes the data volumes that the database images create.
+    docker rm -fv "$RUN-mysql" "$RUN-mariadb" "$RUN-site" >/dev/null 2>&1 || true
     docker network rm "$RUN" >/dev/null 2>&1 || true
     docker rmi "$IMAGE" >/dev/null 2>&1 || true
     rm -rf "$broken"
