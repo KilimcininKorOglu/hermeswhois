@@ -1,4 +1,8 @@
-__MACOSX
-*.code-workspace
-design-*.html
+# Local database and design drafts
 docker-data/
+design-*.html
+
+# Database dumps. The files in migrations/ and .github/tests/ are part of the project.
+/*.sql
+/*.sql.gz
+/*.dump
