@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.1] - 2026-12-29
+
+### Fixed
+
+- Long setting names on the settings screen of the admin panel no longer cover the values beside them.
+
 ## [2.0.0] - 2026-12-29
 
 ### Added
