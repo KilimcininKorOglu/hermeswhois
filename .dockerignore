@@ -1,0 +1,17 @@
+# The Dockerfile stays in the context, because some build servers read it from there.
+.*
+*.md
+*.code-workspace
+*.log
+Makefile
+docker-compose.yml
+docker-data
+design-*.html
+helper-project
+helper-projects
+memory-bank
+node_modules
+vendor
+
+# The last matching rule wins: Apache needs this file for every page address.
+!.htaccess

@@ -1,0 +1,68 @@
+{
+  "CreationDate": [
+    "Creation Date",
+    "created",
+    "Registration Time",
+    "Createdon",
+    "Created on",
+    "Created on..............",
+    "Record created",
+    "Registered on"
+  ],
+  "ExpiryDate": [
+    "Expiry  Date",
+    "Expiration Time",
+    "Expiry Date",
+    "paid-till",
+    "Expireson",
+    "Expires on",
+    "Expires on..............",
+    "renewal date",
+    "Record expires on",
+    "Expiry date",
+    "Expire Date",
+    "expires"
+  ],
+  "UpdatedDate": [
+    "Updated Date",
+    "last-update",
+    "last modified",
+    "Record last updated on",
+    "Last updated",
+    "Last Update",
+    "modified"
+  ],
+  "SponsoringRegistrar": [
+    "Sponsoring Registrar",
+    "REGISTRAR",
+    "Registrar",
+    "registrar",
+    "** Registrar"
+  ],
+  "RegistrarURL": ["Registrar URL"],
+  "Registrant": ["Registrant", "** Registrant", "Registrant Organization"],
+  "DomainStatus": ["Domain Status", "status"],
+  "DNS": [
+    "Name Server",
+    "nserver",
+    "** Domain Servers",
+    "NameServer",
+    "nameservers",
+    "Name servers in the listed order"
+  ],
+  "DNSSEC": ["DNSSEC"],
+  "RegistrantContactEmail": ["Registrant Email", "Registrant Contact Email"],
+  "unregistered": [
+    "No match",
+    "not found",
+    "Object_Not_Found",
+    "No entries found",
+    "No Data Found",
+    "nothing found",
+    "No information available about domain name",
+    "Domain is not registered",
+    "is available for registration",
+    "registration status: available",
+    "{domain} is free"
+  ]
+}

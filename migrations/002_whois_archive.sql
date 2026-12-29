@@ -1,0 +1,33 @@
+-- applied when exists: whois_archive
+-- Expired whois_response rows move to whois_archive, which has one partition per year.
+
+ALTER TABLE `ssl_response` ADD KEY `idx_ssl_response_created` (`created_at`);
+
+ALTER TABLE `whois_response` ADD KEY `idx_whois_response_created` (`created_at`);
+
+CREATE TABLE `whois_archive` LIKE `whois_response`;
+
+ALTER TABLE `whois_archive`
+  MODIFY `response_id` bigint(20) NOT NULL,
+  DROP PRIMARY KEY,
+  ADD PRIMARY KEY (`response_id`, `created_at`)
+  PARTITION BY RANGE COLUMNS (`created_at`) (
+    PARTITION p2024 VALUES LESS THAN ('2025-01-01'),
+    PARTITION p2025 VALUES LESS THAN ('2026-01-01'),
+    PARTITION p2026 VALUES LESS THAN ('2027-01-01'),
+    PARTITION p2027 VALUES LESS THAN ('2028-01-01'),
+    PARTITION p2028 VALUES LESS THAN ('2029-01-01'),
+    PARTITION p2029 VALUES LESS THAN ('2030-01-01'),
+    PARTITION p2030 VALUES LESS THAN ('2031-01-01'),
+    PARTITION p2031 VALUES LESS THAN ('2032-01-01'),
+    PARTITION p2032 VALUES LESS THAN ('2033-01-01'),
+    PARTITION p2033 VALUES LESS THAN ('2034-01-01'),
+    PARTITION p2034 VALUES LESS THAN ('2035-01-01'),
+    PARTITION p2035 VALUES LESS THAN ('2036-01-01'),
+    PARTITION p2036 VALUES LESS THAN ('2037-01-01'),
+    PARTITION p2037 VALUES LESS THAN ('2038-01-01'),
+    PARTITION p2038 VALUES LESS THAN ('2039-01-01'),
+    PARTITION p2039 VALUES LESS THAN ('2040-01-01'),
+    PARTITION p2040 VALUES LESS THAN ('2041-01-01'),
+    PARTITION pmax VALUES LESS THAN (MAXVALUE)
+  );

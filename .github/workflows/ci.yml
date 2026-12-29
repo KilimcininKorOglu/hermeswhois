@@ -1,0 +1,63 @@
+name: CI
+
+# A push to master is tested first. When every check passes, the same commit goes to the branch "production",
+# and the server deploys only that branch. So a broken migration cannot reach the live database.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint and migrations
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Lint
+        run: |
+          pipx install lizard==1.24.0
+          make lint
+
+      # The live database already ran the files of the branch "production", so a change in one of them has no effect there.
+      - name: Refuse a change in a migration that already ran
+        run: |
+          if git rev-parse -q --verify origin/production >/dev/null; then
+            changed=$(git diff --name-only --no-renames --diff-filter=a origin/production HEAD -- migrations)
+            if [ -n "$changed" ]; then
+              echo "::error::Add a new numbered file instead of changing: $changed"
+              exit 1
+            fi
+          fi
+
+      - name: Test the migrations and the image on MySQL 9 and MariaDB 11.4
+        run: make test-migrations
+
+  deploy:
+    name: Move the commit to production
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Without --force: an older commit cannot replace a newer one.
+      - name: Push
+        run: git push origin HEAD:refs/heads/production

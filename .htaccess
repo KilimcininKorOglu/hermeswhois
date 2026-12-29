@@ -1,0 +1,72 @@
+RewriteEngine On
+
+# A manual setup serves the repository directory, so refuse hidden files and files that are not part of the site.
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+RewriteRule ^((docker-data|migrations)(/.*)?|migrate\.php|Dockerfile|Makefile|[^/]+\.(sql|md|yml))$ - [F,NC]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/v1/whois/?$ whois.php [L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/v1/ssl/?$ ssl.php [L,QSA]
+
+# These files only return the texts for other files, so they are no pages.
+RewriteRule ^lang-[a-z]+\.php$ - [R=404,L]
+RewriteRule ^(whois|ssl)/?$ index.php?type=$1 [L,QSA]
+RewriteRule ^mcp-kurulumu/?$ mcp-guide.php [L,QSA]
+RewriteRule ^en/?$ index.php?lang=en [L,QSA]
+RewriteRule ^en/(whois|ssl)/?$ index.php?lang=en&type=$1 [L,QSA]
+# B escapes the domain again. Without it, a space gives HTTP 403 and an & cuts the name.
+RewriteRule ^en/(whois|ssl)/([^/]+)/?$ index.php?lang=en&type=$1&domain=$2 [B,L,QSA]
+RewriteRule ^en/mcp-setup/?$ mcp-guide.php?lang=en [L,QSA]
+RewriteRule ^gizlilik/?$ privacy.php [L,QSA]
+RewriteRule ^en/privacy/?$ privacy.php?lang=en [L,QSA]
+RewriteRule ^(robots|llms)\.txt$ site-files.php?file=$1 [L]
+RewriteRule ^(sitemap)\.xml$ site-files.php?file=$1 [L]
+RewriteRule ^mcp/?$ mcp.php [L]
+RewriteRule ^mcp/admin/?$ admin-mcp.php [L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^whois/([^/]+)/?$ index.php?type=whois&domain=$1 [B,L,QSA]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ssl/([^/]+)/?$ index.php?type=ssl&domain=$1 [B,L,QSA]
+
+# Apache hides this header from PHP, but the admin MCP server needs its token.
+SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+
+# Static asset freshness lifetimes. The pages reference CSS, JS and icons with a
+# ?v=filemtime query string, so an edit changes the URL and a year is safe.
+# site.webmanifest and browserconfig.xml name icons without it, so an image
+# without a version lasts only one day.
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    # No rule for JSON or XML: it would also match the answers of the PHP files.
+    ExpiresByType application/manifest+json "access plus 1 day"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=31536000"
+    </FilesMatch>
+    <FilesMatch "\.(png|ico|svg|jpg|jpeg|gif|webp)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+    # A versioned address never changes its content, so a reload does not have to ask again.
+    <FilesMatch "\.(css|js|png|ico|svg|jpg|jpeg|gif|webp)$">
+        Header set Cache-Control "public, max-age=31536000, immutable" "expr=%{QUERY_STRING} =~ /^v=[0-9]+$/"
+    </FilesMatch>
+    <FilesMatch "\.(json|xml|webmanifest)$">
+        Header set Cache-Control "public, max-age=86400"
+    </FilesMatch>
+</IfModule>
+
+# Drop the inode component so ETags stay stable across containers/replicas.
+FileETag MTime Size

@@ -1,0 +1,72 @@
+name: hermeswhois
+
+services:
+  hermeswhois-app:
+    build: .
+    container_name: hermeswhois-app
+    ports:
+      # The development credentials below are public, so only this machine may reach the port.
+      - "127.0.0.1:8560:8080"
+    environment:
+      DB_HOST: hermeswhois-db
+      DB_USER: hermes
+      DB_PASS: hermes
+      DB_NAME: hermeswhois
+      SITE_URL: http://localhost:8560
+      DEBUG: true
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin
+      ADMIN_COOKIE_SECRET: local-dev-admin-cookie-secret-change-me
+    # The image holds the code too. The mounts let an edit apply without a new build.
+    volumes:
+      - ./migrate.php:/var/www/html/migrate.php
+      - ./migrations:/var/www/html/migrations
+      - ./.htaccess:/var/www/html/.htaccess
+      - ./layout.php:/var/www/html/layout.php
+      - ./lang-tr.php:/var/www/html/lang-tr.php
+      - ./lang-en.php:/var/www/html/lang-en.php
+      - ./index.php:/var/www/html/index.php
+      - ./mcp-guide.php:/var/www/html/mcp-guide.php
+      - ./privacy.php:/var/www/html/privacy.php
+      - ./site-files.php:/var/www/html/site-files.php
+      - ./admin.php:/var/www/html/admin.php
+      - ./whois.php:/var/www/html/whois.php
+      - ./ssl.php:/var/www/html/ssl.php
+      - ./health.php:/var/www/html/health.php
+      - ./mcp-protocol.php:/var/www/html/mcp-protocol.php
+      - ./mcp.php:/var/www/html/mcp.php
+      - ./admin-mcp.php:/var/www/html/admin-mcp.php
+      - ./config.php:/var/www/html/config.php
+      - ./rdap_servers.json:/var/www/html/rdap_servers.json
+      - ./data.json:/var/www/html/data.json
+      - ./public_suffix_list.dat:/var/www/html/public_suffix_list.dat
+      - ./css:/var/www/html/css
+      - ./js:/var/www/html/js
+      - ./images:/var/www/html/images
+    depends_on:
+      hermeswhois-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health.php"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      # A migration of large tables runs before Apache starts.
+      start_period: 600s
+
+  hermeswhois-db:
+    image: mariadb:11.4
+    container_name: hermeswhois-db
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: hermeswhois
+      MARIADB_USER: hermes
+      MARIADB_PASSWORD: hermes
+    volumes:
+      - ./docker-data:/var/lib/mysql
+    stop_grace_period: 120s
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
