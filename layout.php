@@ -72,8 +72,9 @@ function send_cacheable_page(string $html): void
  * Prints everything before the content of the page. $paths holds the only address of the page in each language.
  *
  * A page that is not indexable must stay open in robots.txt, or a crawler cannot read its noindex.
+ * $shareImage is the address of the cover image when it is not the common one.
  */
-function render_page_start(string $title, string $description, array $paths, bool $isIndexable = true): void
+function render_page_start(string $title, string $description, array $paths, bool $isIndexable = true, ?string $shareImage = null): void
 {
     global $site_url;
 
@@ -99,10 +100,10 @@ function render_page_start(string $title, string $description, array $paths, boo
   <meta property="og:title" content="<?php echo e($title); ?>">
   <meta property="og:description" content="<?php echo e($description); ?>">
   <meta property="og:url" content="<?php echo e($site_url . $path); ?>">
-  <meta property="og:image" content="<?php echo asset_url('/images/share-' . LANGUAGE . '.png'); ?>">
+  <meta property="og:image" content="<?php echo $shareImage !== null ? e($site_url . $shareImage) : asset_url('/images/share-' . LANGUAGE . '.png'); ?>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Hermes WHOIS">
+  <meta property="og:image:alt" content="<?php echo e($title); ?>">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:locale" content="<?php echo LANGUAGE === 'en' ? 'en_US' : 'tr_TR'; ?>">
   <meta name="apple-mobile-web-app-title" content="Hermes WHOIS">

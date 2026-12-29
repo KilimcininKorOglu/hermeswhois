@@ -29,6 +29,7 @@ services:
       - ./mcp-guide.php:/var/www/html/mcp-guide.php
       - ./privacy.php:/var/www/html/privacy.php
       - ./site-files.php:/var/www/html/site-files.php
+      - ./share-image.php:/var/www/html/share-image.php
       - ./admin.php:/var/www/html/admin.php
       - ./whois.php:/var/www/html/whois.php
       - ./ssl.php:/var/www/html/ssl.php

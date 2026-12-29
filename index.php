@@ -2,6 +2,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/layout.php';
 require_once __DIR__ . '/whois.php';
+require_once __DIR__ . '/share-image.php';
 
 $pageType = ($_GET['type'] ?? '') === 'ssl' ? 'ssl' : 'whois';
 $pageDomain = clean_page_domain($_GET['domain'] ?? '', $pageType);
@@ -46,6 +47,20 @@ function lookup_path(string $language, string $type, string $domain): string
     }
 
     return $type === 'ssl' ? "$prefix/ssl" : ($prefix ?: '/');
+}
+
+/**
+ * Returns the address of the cover image that share-image.php draws, or null when the common image fits.
+ */
+function share_image_path(string $type, string $domain): ?string
+{
+    $prefix = LANGUAGE === 'en' ? '/en/share' : '/share';
+
+    if ($domain !== '') {
+        return shown_domain($domain) !== null ? "$prefix/$type/" . rawurlencode($domain) . '.png' : null;
+    }
+
+    return $type === 'whois' ? "$prefix/home.png" : null;
 }
 
 function render_terms(array $terms): void
@@ -100,7 +115,7 @@ function is_public_lookup(array $lookup): bool
 $recentLookups = recent_lookups();
 
 // The result pages are endless and differ only by the domain, so search engines get only the lookup pages.
-render_page_start($pageTitle, t($pageType . '_description'), $pagePaths, $pageDomain === '');
+render_page_start($pageTitle, t($pageType . '_description'), $pagePaths, $pageDomain === '', share_image_path($pageType, $pageDomain));
 ?>
   <div class="ticker" id="ticker" tabindex="0" role="region" aria-label="<?php echo e(t('ticker')); ?>">
     <ul class="ticker-track">

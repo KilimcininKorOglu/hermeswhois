@@ -3,9 +3,13 @@ FROM php:8.3-apache
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
+        fonts-dejavu-core \
         libcurl4-openssl-dev \
+        libfreetype-dev \
         libicu-dev \
-    && docker-php-ext-install curl intl mysqli \
+        libpng-dev \
+    && docker-php-ext-configure gd --with-freetype \
+    && docker-php-ext-install curl gd intl mysqli \
     && a2enmod rewrite expires headers \
     && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
     && sed -i 's/^Listen 80$/Listen 8080/' /etc/apache2/ports.conf \

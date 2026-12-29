@@ -111,7 +111,8 @@ Dashboard metrikleri mevcut log tablolarından üretilir. Eski kayıtlar kesin c
 
 ### 1. Gereksinimler
 
-- PHP 8.1+ (`mysqli`, `curl`, `intl`, `openssl` ve `mbstring` eklentileri)
+- PHP 8.1+ (`mysqli`, `curl`, `intl`, `openssl`, `mbstring` ve FreeType destekli `gd` eklentileri)
+- DejaVu Sans fontu (Debian ve Ubuntu'da `fonts-dejavu-core` paketi). `gd` veya font yoksa paylaşılan bağlantıların kapak görseli çizilemez.
 - MariaDB / MySQL
 - Apache (`mod_rewrite`, `mod_expires` ve `mod_headers`). Son ikisi yoksa Apache hata vermez, ama tarayıcılar CSS ve JS dosyalarını cache'lemez.
 
@@ -304,6 +305,7 @@ ALTER TABLE whois_archive DROP COLUMN DomainStatusTimestamp;
 ├── mcp-guide.php      # MCP kurulum sayfası
 ├── privacy.php        # Gizlilik sayfası
 ├── site-files.php     # robots.txt, sitemap.xml ve llms.txt
+├── share-image.php    # Paylaşılan bağlantıların kapak görseli
 ├── layout.php         # Sayfaların ortak başlığı ve menüsü
 ├── lang-tr.php        # Türkçe sayfa metinleri
 ├── lang-en.php        # İngilizce sayfa metinleri

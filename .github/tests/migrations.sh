@@ -122,7 +122,7 @@ check_site() {
         fi
         sleep 1
     done
-    for path in /health.php / /en /ssl /whois/example.com /mcp-kurulumu /en/mcp-setup /gizlilik /admin.php /robots.txt /sitemap.xml /css/retro.css /js/app.js; do
+    for path in /health.php / /en /ssl /whois/example.com /mcp-kurulumu /en/mcp-setup /gizlilik /admin.php /robots.txt /sitemap.xml /share/home.png /en/share/ssl/example.com.png /css/retro.css /js/app.js; do
         expect "$engine: $path" "$(status "$path")" 200
     done
     for path in /migrate.php /migrations/001_first_tables.sql /Dockerfile /.htaccess; do
