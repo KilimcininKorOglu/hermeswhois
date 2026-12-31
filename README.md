@@ -8,10 +8,12 @@ Canlı site: [whois.hermestech.uk](https://whois.hermestech.uk)
 
 - **WHOIS sorgusu:** Kayıt firması, kayıt ve bitiş tarihleri, DNS sunucuları ve durum kodları. WHOIS sunucusu olmayan uzantılarda kayıt RDAP ile alınır. İkisi de yoksa sorgu yapılamaz.
 - **SSL sorgusu:** Sertifikayı veren kuruluş, geçerlilik tarihleri ve kapsanan alan adları.
+- **Boşta mı kontrolü:** Kayıtlı olmayan alan adı için sitede, API'de ve MCP'de ayrı bir yanıt döner.
 - **Türkçe ve İngilizce arayüz:** Telefonda da çalışır, dışarıdan CSS, font veya script yüklemez.
+- **Açık ve koyu tema:** Site ve admin paneli cihazın temasına uyar. Header'daki düğme temayı değiştirir.
 - **JSON API:** Token istemez.
 - **MCP sunucuları:** Biri herkese açık, biri token'lı admin sunucusu.
-- **Admin paneli:** Sorgu kayıtları, işlem kaydı, IP yoğunluğu, cache temizleme ve MCP token'ı.
+- **Admin paneli:** İstatistikler, sorgu kayıtları, işlem kaydı, IP yoğunluğu, cache temizleme, MCP token'ı ve ayarlar.
 - **Cache:** WHOIS yanıtları 12 saat, SSL yanıtları 6 saat saklanır. Süresi dolan WHOIS kayıtları arşive taşınır.
 - **IDN desteği:** `münchen.de` gibi alan adları sorgulanabilir.
 - **Paylaşım görselleri:** Paylaşılan bir sonuç bağlantısının kapağında sorgulanan alan adı yazar.
@@ -50,6 +52,10 @@ Her sayfanın tek bir adresi vardır. `/?domain=example.com&type=ssl` ve `/whois
 Arama motorları yalnızca sabit sayfaları listeler, sonuç sayfaları `noindex` gönderir. `/robots.txt`, `/sitemap.xml` ve `/llms.txt` dosyaları `SITE_URL` değerinden üretilir.
 
 WHOIS sorgusunda alt alan adı yazılırsa ana alan adı sorgulanır, örneğin `mail.google.com` için `google.com`. SSL sorgusu yazılan adresin kendisine bağlanır.
+
+Ana sayfa son 10 başarılı sorguyu listeler. Kayıtlı olmayan alan adları ve SSL ile sorgulanan alt alan adları bu listede görünmez.
+
+Ziyaretçinin seçtiği tema `theme` adlı cookie'de 1 yıl saklanır. 2024'ten eski tarayıcılar yalnızca açık temayı gösterir.
 
 ## API
 
@@ -127,14 +133,17 @@ Süresi dolmuş veya güvenilmeyen bir sertifikada sertifika bilgisi değil, `SS
 
 ### Hatalar ve Sorgu Sınırı
 
-Sorgu başarısız olsa da HTTP 200 döner, bu yüzden sonucu JSON'dan okuyun:
+Başarısız sorguların çoğunda da HTTP 200 döner, bu yüzden sonucu JSON'dan okuyun:
 
-| Yanıt                                                          | Anlamı                                    |
-|:---------------------------------------------------------------|:------------------------------------------|
-| `{"result": "Invalid Domain"}`                                 | Alan adı geçersiz veya sorgulanamaz       |
-| `{"unregistered": "unregistered", "domain": "..."}`            | Alan adı kayıtlı değil                    |
-| `{"error": "..."}`                                             | Sorgu tamamlanamadı, mesaj nedenini yazar |
-| `{"error": "Too Many Requests"}` (HTTP 429, `Retry-After: 60`) | Sorgu sınırı aşıldı                       |
+| HTTP | Yanıt                                               | Anlamı                                                            |
+|:-----|:----------------------------------------------------|:------------------------------------------------------------------|
+| 200  | `{"result": "Invalid Domain"}`                      | Alan adı geçersiz veya sorgulanamaz                               |
+| 200  | `{"unregistered": "unregistered", "domain": "..."}` | Alan adı kayıtlı değil                                            |
+| 200  | `{"error": "..."}`                                  | Sorgu tamamlanamadı, mesaj nedenini yazar                         |
+| 429  | `{"error": "Too Many Requests"}`                    | Sorgu sınırı aşıldı, `Retry-After` kaç saniye bekleneceğini yazar |
+| 503  | `{"error": "Database Connection failed"}`           | Veritabanı çalışmıyor                                             |
+
+Kayıtlı olmayan bir alan adı her zaman satın alınamaz. Kayıt defteri bazı adları ayırmış olabilir.
 
 Aynı IP adresi, WHOIS ve SSL için ayrı ayrı, dakikada en çok 30 yeni sorgu başlatabilir. Bir IPv6 ağının (/64) bütün adresleri tek adres sayılır. Cache'ten gelen yanıtlar sayılmaz.
 
@@ -150,10 +159,10 @@ Yapay zekâ istemcileri siteyi MCP (Streamable HTTP) üzerinden kullanabilir. Cl
 claude mcp add --transport http hermeswhois https://whois.hermestech.uk/mcp
 ```
 
-| Araç           | Parametre | Açıklama                                                               |
-|:---------------|:----------|:-----------------------------------------------------------------------|
-| `whois_lookup` | `domain`  | Kayıt bilgisi. Kayıtlı olmayan alan adı için `registered: false` döner |
-| `ssl_lookup`   | `domain`  | Sertifikayı veren kuruluş, geçerlilik tarihleri ve kalan gün sayısı    |
+| Araç           | Parametre | Açıklama                                                                         |
+|:---------------|:----------|:---------------------------------------------------------------------------------|
+| `whois_lookup` | `domain`  | Alan adı boşta mı, kimde ve ne zaman bitiyor. Boştaysa `registered: false` döner |
+| `ssl_lookup`   | `domain`  | Sertifikayı veren kuruluş, geçerlilik tarihleri ve kalan gün sayısı              |
 
 MCP sorguları site ile aynı cache'i, log'ları ve sorgu sınırını kullanır.
 
@@ -174,7 +183,7 @@ Panel `/admin.php` adresindedir. Yerel Docker kurulumunda kullanıcı adı ve pa
 - Panel yalnızca `SITE_URL` değerindeki adresten kullanılabilir. Başka bir adresten gelen işlemler HTTP 403 alır.
 - Oturum cookie'si imzalıdır ve varsayılan olarak 1 yıl geçerlidir. Çıkış yapmak o oturumu, parolayı veya `ADMIN_COOKIE_SECRET` değerini değiştirmek bütün oturumları kapatır.
 - Aynı IP adresinden 15 dakikada 5, bütün adreslerden 1 dakikada 20 yanlış denemeden sonra giriş geçici olarak reddedilir (HTTP 429).
-- Denemeler ve çıkışlar `admin_audit_log` tablosunda tutulur. Bu tablo yoksa giriş yapılamaz. `logout` kayıtları silinirse kapatılan oturumlar yeniden geçerli olabilir.
+- Giriş denemeleri, çıkışlar, cache temizlemeleri ve token değişiklikleri `admin_audit_log` tablosunda tutulur. Bu tablo yoksa giriş yapılamaz. `logout` kayıtları silinirse kapatılan oturumlar yeniden geçerli olabilir.
 
 ## Ortam Değişkenleri
 
@@ -218,6 +227,8 @@ Bir `DB_*` değeri boşsa `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSW
 5. Site bir proxy arkasındaysa `TRUSTED_PROXIES` değerine proxy adreslerini yazın, örneğin `10.0.0.5,172.16.0.0/12`. Bu değer boş kalırsa bütün ziyaretçiler proxy'nin adresiyle kaydedilir ve aynı sorgu sınırını paylaşır. Panelin Ayarlar ekranı algılanan IP adresinizi gösterir. Doğru ayarda bu sizin adresinizdir.
 
 Proxy, HTTPS isteklerinde `X-Forwarded-Proto: https` başlığını göndermelidir. Site bu isteklere `Strict-Transport-Security` başlığıyla yanıt verir ve tarayıcılar bir yıl boyunca siteye yalnızca HTTPS ile bağlanır.
+
+Tarayıcılar HTTP/2 ile cookie'leri ayrı satırlarda gönderebilir. Proxy bunları `; ` ile tek bir `Cookie` satırında birleştirmelidir. Birleştirmezse doğru parolayla girişten sonra yeniden giriş ekranı açılır.
 
 Sunucunun dışarıya TCP/43 (WHOIS) ve TCP/443 (IANA, RDAP ve SSL) bağlantısı açık olmalıdır.
 
@@ -291,7 +302,7 @@ php migrate.php
 | `lookup_hours`      | Her saatteki WHOIS ve SSL sorgu sayısı                 |     -     |
 | `schema_migrations` | Bu veritabanında çalışan şema değişiklikleri           |     -     |
 
-WHOIS kayıtları silinmez. Süresi dolan veya panelden temizlenen kayıtlar `whois_archive` tablosuna taşınır, bu tablo yıllara göre partition'lara ayrılmıştır. SSL kayıtları 30 gün sonra silinir.
+WHOIS kayıtları silinmez. Süresi dolan veya panelden temizlenen kayıtlar `whois_archive` tablosuna taşınır, bu tablo yıllara göre partition'lara ayrılmıştır. 30 günden eski SSL kayıtları, yeni sorgular geldikçe silinir. Log tabloları kendiliğinden silinmez.
 
 MariaDB ve MySQL, veri için varsayılan olarak 128 MB bellek ayırır (`innodb_buffer_pool_size`). Milyonlarca kayıtta, sunucuda boş RAM varsa bu değeri büyütün.
 
@@ -326,7 +337,7 @@ ALTER TABLE whois_archive DROP COLUMN DomainStatusTimestamp;
 
 | Komut                  | Açıklama                                                                              |
 |:-----------------------|:--------------------------------------------------------------------------------------|
-| `make lint`            | PHP syntax ve fonksiyon karmaşıklığı kontrolü. `php` ve `lizard` gerekir              |
+| `make lint`            | PHP syntax, PHP ve JavaScript fonksiyon karmaşıklığı. `php` ve `lizard` gerekir       |
 | `make test-migrations` | Image'ı, migrasyonları ve sayfaları MySQL 9 ve MariaDB 11.4 ile dener. Docker gerekir |
 | `make update-suffixes` | Alan adı uzantılarının listesini yeniler (`public_suffix_list.dat`)                   |
 | `make update-rdap`     | RDAP sunucularının listesini yeniler (`rdap_servers.json`)                            |
@@ -334,6 +345,10 @@ ALTER TABLE whois_archive DROP COLUMN DomainStatusTimestamp;
 Yeni bir şema değişikliği için `migrations/` klasörüne sıradaki numarayla yeni bir dosya ekleyin. Daha önce çalışmış bir dosyayı değiştirmeyin. Yeni sürüm açılana kadar eski sürüm aynı veritabanını kullanabilir, bu yüzden bir sütunu ancak sonraki bir sürümde kaldırın veya yeniden adlandırın.
 
 `main` branch'ine her push'ta GitHub Actions ilk iki kontrolü çalıştırır. Kontroller geçerse commit `production` branch'ine taşınır. Sunucunuz yalnızca bu branch'i deploy ederse hatalı bir migrasyon canlıya ulaşmaz.
+
+### Sürümler
+
+Sürüm numarası `config.php` içindeki `APP_VERSION` değerindedir. Sayfaların footer'ı ve MCP sunucuları bu değeri gösterir. Her sürümün `vX.Y.Z` biçiminde bir Git tag'i vardır, değişiklikler [CHANGELOG.md](CHANGELOG.md) dosyasında yazar.
 
 ### Dosya Yapısı
 
@@ -366,6 +381,10 @@ Yeni bir şema değişikliği için `migrations/` klasörüne sıradaki numarayl
 ├── rdap_servers.json       # Uzantıların RDAP sunucuları
 ├── .htaccess               # Adres yönlendirmeleri, cache ve güvenlik kuralları
 ├── images/                 # İkonlar ve paylaşım görselleri
+├── Dockerfile              # Canlı sunucuda da kullanılan image
+├── docker-compose.yml      # Yerel geliştirme ortamı
+├── Makefile                # Kontrol ve güncelleme komutları
+├── CHANGELOG.md            # Sürümlerdeki değişiklikler
 └── .github/                # CI ve migrasyon testi
 ```
 
@@ -379,6 +398,8 @@ Yeni bir şema değişikliği için `migrations/` klasörüne sıradaki numarayl
 | SSL sorgusu `SSL Connection Failed` döndürüyor | Sitenin TCP/443 portu kapalı veya sertifikası geçersiz olabilir                     |
 | Alt sayfalar HTTP 404 döndürüyor               | Apache'de `mod_rewrite` ve `AllowOverride All` açık olmalıdır                       |
 | Bütün ziyaretçiler aynı IP ile görünüyor       | `TRUSTED_PROXIES` değerine proxy'nizin adresini yazın                               |
+| Admin paneli HTTP 403 döndürüyor               | Tarayıcıdaki adres `SITE_URL` ile aynı olmalıdır                                    |
+| Doğru parolayla giriş ekranı yeniden açılıyor  | Proxy, ayrı `Cookie` satırlarını tek satırda birleştirmelidir                       |
 
 ## Lisans
 
