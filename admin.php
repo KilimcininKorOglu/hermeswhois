@@ -15,9 +15,9 @@ const LOGIN_TOTAL_WINDOW_SECONDS = 60;
 // Up to this many names are looked up by index. A part that more names hold is common, so the newest rows show it soon.
 const ADMIN_DOMAIN_MATCHES = 200;
 // Both queries filter, sort and limit each log alone, so that its index is used. They take the same values.
-const ADMIN_LOGS_SQL = "SELECT * FROM ((SELECT 'whois' AS type, log_id, log.domain, ip, useragent, created_at FROM whois_log log WHERE ? <> 'ssl' AND (? = '' OR log.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR ip_masked = ?) AND (? = '' OR ip_masked LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?) UNION ALL (SELECT 'ssl' AS type, log_id, log.domain, ip, useragent, created_at FROM ssl_log log WHERE ? <> 'whois' AND (? = '' OR log.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR ip_masked = ?) AND (? = '' OR ip_masked LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?)) logs ORDER BY created_at DESC LIMIT ?";
+const ADMIN_LOGS_SQL = "SELECT * FROM ((SELECT 'whois' AS type, log_id, log.domain, ip, useragent, created_at FROM whois_log log WHERE ? <> 'ssl' AND (? = '' OR log.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR (ip_masked = ? AND ip = ?)) AND (? = '' OR ip LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?) UNION ALL (SELECT 'ssl' AS type, log_id, log.domain, ip, useragent, created_at FROM ssl_log log WHERE ? <> 'whois' AND (? = '' OR log.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR (ip_masked = ? AND ip = ?)) AND (? = '' OR ip LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?)) logs ORDER BY created_at DESC LIMIT ?";
 // This one starts from the few matching names, because the search for a part of a name cannot use an index in the logs.
-const ADMIN_LOGS_BY_NAME_SQL = "SELECT * FROM ((SELECT 'whois' AS type, log_id, log.domain, ip, useragent, created_at FROM lookup_domains names STRAIGHT_JOIN whois_log log ON log.domain = names.domain WHERE ? <> 'ssl' AND (? = '' OR names.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR ip_masked = ?) AND (? = '' OR ip_masked LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?) UNION ALL (SELECT 'ssl' AS type, log_id, log.domain, ip, useragent, created_at FROM lookup_domains names STRAIGHT_JOIN ssl_log log ON log.domain = names.domain WHERE ? <> 'whois' AND (? = '' OR names.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR ip_masked = ?) AND (? = '' OR ip_masked LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?)) logs ORDER BY created_at DESC LIMIT ?";
+const ADMIN_LOGS_BY_NAME_SQL = "SELECT * FROM ((SELECT 'whois' AS type, log_id, log.domain, ip, useragent, created_at FROM lookup_domains names STRAIGHT_JOIN whois_log log ON log.domain = names.domain WHERE ? <> 'ssl' AND (? = '' OR names.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR (ip_masked = ? AND ip = ?)) AND (? = '' OR ip LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?) UNION ALL (SELECT 'ssl' AS type, log_id, log.domain, ip, useragent, created_at FROM lookup_domains names STRAIGHT_JOIN ssl_log log ON log.domain = names.domain WHERE ? <> 'whois' AND (? = '' OR names.domain LIKE CONCAT('%', ?, '%')) AND created_at BETWEEN ? AND ? AND (? = '' OR (ip_masked = ? AND ip = ?)) AND (? = '' OR ip LIKE CONCAT('%', ?, '%')) ORDER BY created_at DESC LIMIT ?)) logs ORDER BY created_at DESC LIMIT ?";
 
 /**
  * A refused admin action. The message is for the administrator.
@@ -329,16 +329,8 @@ function admin_rows(mysqli $conn, string $sql): array
 }
 
 /**
- * Replaces the full address of a row with the masked one, so that it never reaches the browser.
+ * Returns the network of an address, as in the indexed column ip_masked of the lookup logs.
  */
-function admin_hide_ip(array $row): array
-{
-    $row['ip_masked'] = admin_mask_ip((string) $row['ip']);
-    unset($row['ip']);
-
-    return $row;
-}
-
 function admin_mask_ip(string $ip): string
 {
     if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
@@ -620,17 +612,16 @@ function admin_log_rows(mysqli $conn, int $limit, string $type = 'all', string $
         return [];
     }
 
-    // The filter sees only masked addresses. Otherwise a caller could find the hidden part by trying all its values.
-    [$fullIp, $ipPart] = filter_var($ip, FILTER_VALIDATE_IP) ? [admin_mask_ip($ip), ''] : ['', $ip];
-    $values = [$type, $domain, $domain, $dateFrom, $dateTo, $fullIp, $fullIp, $ipPart, $ipPart, $limit];
+    // Only ip_masked has an index, so a full address is searched by its network too. inet_ntop() gives the short form of IPv6.
+    [$fullIp, $ipPart] = filter_var($ip, FILTER_VALIDATE_IP) ? [inet_ntop(inet_pton($ip)), ''] : ['', $ip];
+    $values = [$type, $domain, $domain, $dateFrom, $dateTo, $fullIp, admin_mask_ip($fullIp), $fullIp, $ipPart, $ipPart, $limit];
 
     $stmt = $conn->prepare($names !== null && $names <= ADMIN_DOMAIN_MATCHES ? ADMIN_LOGS_BY_NAME_SQL : ADMIN_LOGS_SQL);
-    $stmt->bind_param('sssssssssisssssssssii', ...[...$values, ...$values, $limit]);
+    $stmt->bind_param('ssssssssssissssssssssii',...[...$values, ...$values, $limit]);
     $stmt->execute();
     $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
     foreach ($rows as &$row) {
-        $row = admin_hide_ip($row);
         $row['useragent'] = admin_truncate((string) $row['useragent']);
     }
 
@@ -718,7 +709,6 @@ function admin_audit_logs_data(): array
     $conn->close();
 
     foreach ($rows as &$row) {
-        $row = admin_hide_ip($row);
         $row['useragent'] = admin_truncate((string) $row['useragent']);
     }
 
@@ -816,7 +806,7 @@ function admin_rate_limits_data(): array
     foreach ($windows as $key => $minutes) {
         $stmt->bind_param('i', $minutes);
         $stmt->execute();
-        $data[$key] = array_map('admin_hide_ip', $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
+        $data[$key] = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
     $conn->close();
@@ -855,7 +845,7 @@ function admin_settings_data(): array
 }
 
 /**
- * Shows how the server sees the administrator, so that a wrong TRUSTED_PROXIES is visible. Not for the MCP server, which masks addresses.
+ * Shows how the server sees the administrator, so that a wrong TRUSTED_PROXIES is visible. Only the panel shows this.
  */
 function admin_address_data(): array
 {
@@ -1136,7 +1126,7 @@ async function loadDashboard() {
     </div>
     <div class="split">
       ${table('En çok sorgulanan alan adları', [text('Alan adı', (row) => row.domain), number('Sorgu', (row) => row.requests), minor(time('Son sorgu', (row) => row.latest_at))], topDomains)}
-      ${table('Son sorgular', [text('Tür', (row) => formatType(row.type)), text('Alan adı', (row) => row.domain), minor(text('IP', (row) => row.ip_masked)), time('Zaman', (row) => row.created_at)], recentLogs)}
+      ${table('Son sorgular', [text('Tür', (row) => formatType(row.type)), text('Alan adı', (row) => row.domain), minor(text('IP', (row) => row.ip)), time('Zaman', (row) => row.created_at)], recentLogs)}
     </div>
     ${details('Sistem durumu', [['Veritabanı', health.db_server], ['PHP', health.php_version], ['DEBUG', health.debug ? 'Açık' : 'Kapalı'], ...Object.entries(health.extensions).map(([name, isLoaded]) => [name, formatFlag(isLoaded)])])}
     ${table('Tablo boyutları', [text('Tablo', (row) => row.table_name), number('Satır', (row) => row.table_rows), number('Boyut (MB)', (row) => row.size_mb), minor(number('Index (MB)', (row) => row.index_mb)), minor(number('Sıradaki ID', (row) => row.auto_increment))], tableSizes)}`;
@@ -1145,7 +1135,7 @@ async function loadDashboard() {
 async function loadLogs() {
   const form = document.getElementById('logs-form');
   const result = await api('logs', Object.fromEntries(new FormData(form).entries()));
-  document.getElementById('logs-content').innerHTML = table('Bulunan kayıtlar', [text('Tür', (row) => formatType(row.type)), text('Alan adı', (row) => row.domain), text('IP', (row) => row.ip_masked), minor(text('Tarayıcı', (row) => row.useragent)), time('Zaman', (row) => row.created_at)], result.rows);
+  document.getElementById('logs-content').innerHTML = table('Bulunan kayıtlar', [text('Tür', (row) => formatType(row.type)), text('Alan adı', (row) => row.domain), text('IP', (row) => row.ip), minor(text('Tarayıcı', (row) => row.useragent)), time('Zaman', (row) => row.created_at)], result.rows);
 }
 
 const AUDIT_ACTIONS = { login_success: 'Giriş yaptı', login_failed: 'Giriş başarısız', logout: 'Çıkış yaptı', clear_cache: 'Cache temizledi', create_mcp_token: 'MCP token\'ı oluşturdu', renew_mcp_token: 'MCP token\'ını yeniledi', revoke_mcp_token: 'MCP token\'ını iptal etti' };
@@ -1165,7 +1155,7 @@ function auditTarget(row) {
 async function loadAudit() {
   const result = await api('audit_logs');
   document.getElementById('audit-content').innerHTML = result.enabled
-    ? table('Yönetici işlemleri', [text('Kullanıcı', (row) => row.admin_username), text('İşlem', (row) => AUDIT_ACTIONS[row.action] ?? row.action), minor(text('Hedef', auditTarget)), minor(text('IP', (row) => row.ip_masked)), time('Zaman', (row) => row.created_at)], result.rows)
+    ? table('Yönetici işlemleri', [text('Kullanıcı', (row) => row.admin_username), text('İşlem', (row) => AUDIT_ACTIONS[row.action] ?? row.action), minor(text('Hedef', auditTarget)), minor(text('IP', (row) => row.ip)), time('Zaman', (row) => row.created_at)], result.rows)
     : '<p class="error">admin_audit_log tablosu yok. Sunucuda php migrate.php komutunu çalıştır.</p>';
 }
 
@@ -1175,7 +1165,7 @@ async function loadRates() {
   const result = await api('rate_limits');
   document.getElementById('rates-content').innerHTML = result.enabled
     ? Object.entries(result.windows).map(([key, rows]) =>
-      table(RATE_WINDOWS[key], [text('IP', (row) => row.ip_masked), number('Sorgu', (row) => row.requests), number('Alan adı', (row) => row.domains)], rows)).join('')
+      table(RATE_WINDOWS[key], [text('IP', (row) => row.ip), number('Sorgu', (row) => row.requests), number('Alan adı', (row) => row.domains)], rows)).join('')
     : NO_EVENT_TABLE;
 }
 

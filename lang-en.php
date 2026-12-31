@@ -108,8 +108,8 @@ return [
             'The lookup records give the statistics of the site and help to find errors.',
         ],
         'Who can see it?' => [
-            'The site administrator can see the lookup records. The admin panel hides the last part of the IP address.',
-            'If the administrator connects an AI tool to the panel, that tool can read the records too. The last part of the IP address is hidden there as well.',
+            'The site administrator can see the lookup records.',
+            'If the administrator connects an AI tool to the panel, that tool can read the records too.',
             'Registered domains that you look up can appear under Recent lookups on the home page, where everybody can see them. Your IP address is not shown there.',
             'A WHOIS lookup sends only the domain ending to IANA, and the domain to the registry server of that ending. For an SSL lookup, our server connects to the server of the address you typed. Your IP address is not sent to these servers.',
         ],

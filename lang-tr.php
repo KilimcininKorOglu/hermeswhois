@@ -108,8 +108,8 @@ return [
             'Sorgu kayıtlarıyla sitenin istatistikleri çıkarılır ve hatalar bulunur.',
         ],
         'Kimler görebilir?' => [
-            'Sorgu kayıtlarını site yöneticisi görür. Yönetici panelinde IP adresinin son bölümü gizlenir.',
-            'Yönetici bir yapay zekâ aracını panele bağlarsa bu araç da kayıtları okuyabilir. IP adresinin son bölümü orada da gizlenir.',
+            'Sorgu kayıtlarını site yöneticisi görür.',
+            'Yönetici bir yapay zekâ aracını panele bağlarsa bu araç da kayıtları okuyabilir.',
             'Sorguladığın kayıtlı alan adları ana sayfadaki son sorgulananlar listesinde herkese görünebilir. IP adresin orada yer almaz.',
             'WHOIS sorgusunda IANA\'ya yalnızca alan adının uzantısı, uzantının kayıt sunucusuna ise alan adı gönderilir. SSL sorgusunda sitemizin sunucusu, yazdığın adresin sunucusuna bağlanır. Senin IP adresin bu sunuculara gönderilmez.',
         ],
