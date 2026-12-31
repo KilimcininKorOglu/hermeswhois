@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.0.2] - 2026-12-31
+
+### Added
+
+- The site and the admin panel have a dark theme. They follow the theme of the device until the visitor chooses one with the button in the header.
+- The ticker is on every page and at every screen width, also in the admin panel. It stops under the pointer or the keyboard focus.
+- The admin panel has a footer with the version number.
+
+### Changed
+
+- The button that stopped the ticker and the label beside the logo are gone, also from the cover images of shared links.
+- Browsers no longer store the MCP setup page and the privacy page, because a stored copy would show an old theme.
+- The privacy page describes the cookie that keeps the chosen theme.
+- The description of the MCP tool `whois_lookup` says that it checks if a domain is available.
+
 ## [2.0.1] - 2026-12-29
 
 ### Fixed

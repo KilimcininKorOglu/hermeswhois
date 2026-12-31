@@ -1,7 +1,7 @@
 <?php
 
 // The release number. The page footer shows it and the MCP servers report it.
-const APP_VERSION = '2.0.1';
+const APP_VERSION = '2.0.2';
 
 $debug = filter_var(getenv('DEBUG'), FILTER_VALIDATE_BOOLEAN);
 
