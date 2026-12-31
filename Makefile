@@ -1,7 +1,7 @@
 .PHONY: lint test-migrations update-suffixes update-rdap
 lint:
 	@for file in *.php; do php -l "$$file" || exit 1; done
-	lizard -C 10 -w *.php js/app.js
+	lizard -C 10 -w *.php js/*.js
 
 # Needs Docker. It starts its own MySQL 9 and MariaDB 11.4 and removes them at the end.
 test-migrations:
