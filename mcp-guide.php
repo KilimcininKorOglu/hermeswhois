@@ -7,7 +7,6 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/layout.php';
 
 redirect_to_page_path(GUIDE_PATHS[LANGUAGE]);
-ob_start();
 
 $serverUrl = $site_url . '/mcp';
 // Two spaces per level keep the lines whole on a phone.
@@ -38,7 +37,7 @@ render_site_nav(GUIDE_PATHS[LANGUAGE]);
 ?>
 
   <main class="inner stack guide">
-    <section class="action-box">
+    <section class="action-box on-yellow">
       <h1><?php echo e(t('guide_heading')); ?></h1>
       <p><?php echo e(t('guide_intro')); ?></p>
 <?php render_code($serverUrl); ?>
@@ -104,5 +103,3 @@ render_site_nav(GUIDE_PATHS[LANGUAGE]);
 </script>
 </body>
 </html>
-<?php
-send_cacheable_page(ob_get_clean());

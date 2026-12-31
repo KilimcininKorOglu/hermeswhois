@@ -23,6 +23,8 @@ services:
       - ./migrations:/var/www/html/migrations
       - ./.htaccess:/var/www/html/.htaccess
       - ./layout.php:/var/www/html/layout.php
+      - ./page-parts.php:/var/www/html/page-parts.php
+      - ./theme.php:/var/www/html/theme.php
       - ./lang-tr.php:/var/www/html/lang-tr.php
       - ./lang-en.php:/var/www/html/lang-en.php
       - ./index.php:/var/www/html/index.php

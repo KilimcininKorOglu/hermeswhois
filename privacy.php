@@ -7,7 +7,6 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/layout.php';
 
 redirect_to_page_path(PRIVACY_PATHS[LANGUAGE]);
-ob_start();
 
 render_page_start(t('privacy_heading') . ' - Hermes WHOIS', t('privacy_description'), PRIVACY_PATHS);
 render_site_nav(PRIVACY_PATHS[LANGUAGE]);
@@ -37,5 +36,3 @@ render_site_nav(PRIVACY_PATHS[LANGUAGE]);
 </div>
 </body>
 </html>
-<?php
-send_cacheable_page(ob_get_clean());

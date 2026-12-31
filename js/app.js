@@ -21,8 +21,6 @@
     button: document.getElementById('search-btn'),
     error: document.getElementById('search-error'),
     results: document.getElementById('results'),
-    ticker: document.getElementById('ticker'),
-    tickerSwitch: document.getElementById('ticker-switch'),
     languageLink: document.getElementById('language-link'),
     typeLinks: document.querySelectorAll('[data-type]')
   };
@@ -125,7 +123,7 @@
 
     showResults(`
       <section class="card">
-        <h2 class="card-head is-blue result-title">${escapeHtml(data.main.domain || domain)}</h2>
+        <h2 class="card-head on-blue result-title">${escapeHtml(data.main.domain || domain)}</h2>
         ${body}
         ${rawRecord(data.whois, rows.length === 0)}
         <div class="form-actions">
@@ -137,7 +135,7 @@
 
   function renderUnregistered(domain) {
     showResults(`
-      <section class="notice">
+      <section class="notice on-yellow">
         <h2>${texts.freeHeading.replace('{domain}', () => escapeHtml(domain))}</h2>
         <p>${texts.freeText}</p>
       </section>`);
@@ -228,11 +226,6 @@
   });
 
   elements.input.addEventListener('input', updateTypeLinks);
-
-  elements.tickerSwitch.addEventListener('click', () => {
-    const isPaused = elements.ticker.classList.toggle('is-paused');
-    elements.tickerSwitch.textContent = isPaused ? texts.startTicker : texts.stopTicker;
-  });
 
   // The mobile menu links to anchors on the same page, so close it after a choice.
   document.querySelector('.menu').addEventListener('click', (event) => {

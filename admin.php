@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/page-parts.php';
 
 const ADMIN_DEFAULT_COOKIE_NAME = 'hermes_admin';
 const ADMIN_DEFAULT_COOKIE_TTL = 31536000;
@@ -928,11 +929,6 @@ function admin_commit_mcp_token(mysqli $conn, string $action): void
     }
 }
 
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
-}
-
 /**
  * Returns the address of a static file. It changes with the file, so a browser never shows an old version.
  */
@@ -962,25 +958,29 @@ function render_admin_page(?string $currentAdmin): void
 {
     $isAuthenticated = $currentAdmin !== null;
     $csrfToken = $isAuthenticated ? admin_csrf_token() : '';
+    // The ticker and the footer say the same as on the public pages.
+    $texts = require __DIR__ . '/lang-tr.php';
     ?>
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr"<?php echo theme_attribute(); ?>>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hermes Admin</title>
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#D4D0C8">
+<?php render_theme_colors(); ?>
   <link rel="apple-touch-icon" sizes="180x180" href="<?php echo admin_asset_url('/images/apple-touch-icon.png'); ?>">
   <link rel="icon" type="image/png" sizes="32x32" href="<?php echo admin_asset_url('/images/favicon-32x32.png'); ?>">
   <link rel="icon" type="image/png" sizes="16x16" href="<?php echo admin_asset_url('/images/favicon-16x16.png'); ?>">
   <link rel="shortcut icon" href="<?php echo admin_asset_url('/images/favicon.ico'); ?>">
   <link rel="stylesheet" href="<?php echo admin_asset_url('/css/retro.css'); ?>">
+  <script src="<?php echo admin_asset_url('/js/theme.js'); ?>" defer></script>
 </head>
 <body>
 <div class="portal">
   <header class="site-head">
     <a class="logo" href="/admin.php">Hermes Admin</a>
+<?php render_theme_button($texts['theme_button']); ?>
     <?php if ($isAuthenticated): ?>
       <button id="logout-btn" class="btn" type="button">Çıkış yap</button>
       <details class="menu">
@@ -989,11 +989,12 @@ function render_admin_page(?string $currentAdmin): void
       </details>
     <?php endif; ?>
   </header>
+<?php render_ticker($texts['ticker'], $texts['ticker_items']); ?>
 
   <?php if (!$isAuthenticated): ?>
     <main class="inner">
       <form id="login-form" class="card narrow" method="post">
-        <h1 class="card-head is-blue">Yönetici girişi</h1>
+        <h1 class="card-head on-blue">Yönetici girişi</h1>
         <div class="form-table">
           <div><label for="username">Kullanıcı adı</label><div class="cell"><input class="input" id="username" name="username" autocomplete="username" required></div></div>
           <div><label for="password">Şifre</label><div class="cell"><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div></div>
@@ -1011,7 +1012,7 @@ function render_admin_page(?string $currentAdmin): void
       <section id="panel-ozet" class="panel"><h1 class="visually-hidden">Özet</h1><div id="dashboard-content" class="stack"><p class="muted">Yükleniyor...</p></div></section>
       <section id="panel-kayitlar" class="panel stack" hidden>
         <form id="logs-form" class="card">
-          <h1 class="card-head is-blue">Sorgu kayıtlarında ara</h1>
+          <h1 class="card-head on-blue">Sorgu kayıtlarında ara</h1>
           <div class="form-table">
             <div><label for="log-type">Sorgu türü</label><div class="cell"><select class="input" id="log-type" name="type"><option value="all">Hepsi</option><option value="whois">WHOIS</option><option value="ssl">SSL</option></select></div></div>
             <div><label for="log-domain">Alan adı</label><div class="cell"><input class="input" id="log-domain" name="domain"></div></div>
@@ -1027,7 +1028,7 @@ function render_admin_page(?string $currentAdmin): void
       <section id="panel-islemler" class="panel" hidden><h1 class="visually-hidden">Yönetici işlemleri</h1><div id="audit-content"><p class="muted">Yükleniyor...</p></div></section>
       <section id="panel-cache" class="panel" hidden>
         <form id="cache-form" class="card">
-          <h1 class="card-head is-blue">Cache temizleme</h1>
+          <h1 class="card-head on-blue">Cache temizleme</h1>
           <div class="form-table">
             <div><label for="cache-mode">Temizlenecek kayıtlar</label><div class="cell"><select class="input" id="cache-mode" name="mode"><option value="stale">Süresi dolanlar</option><option value="domain">Tek alan adı</option><option value="all">Hepsi</option></select></div></div>
             <div><label for="cache-type">Sorgu türü</label><div class="cell"><select class="input" id="cache-type" name="cache_type"><option value="both">WHOIS ve SSL</option><option value="whois">WHOIS</option><option value="ssl">SSL</option></select></div></div>
@@ -1045,6 +1046,11 @@ function render_admin_page(?string $currentAdmin): void
       <section id="panel-ayarlar" class="panel" hidden><h1 class="visually-hidden">Ayarlar</h1><div id="settings-content"><p class="muted">Yükleniyor...</p></div></section>
     </main>
   <?php endif; ?>
+
+  <footer class="site-foot">
+    <p><?php echo e($texts['credit']); ?></p>
+    <p><?php echo e($texts['version'] . ' ' . APP_VERSION); ?></p>
+  </footer>
 </div>
 
 <script>
@@ -1186,7 +1192,7 @@ function showMcpToken({ address, enabled, created_at: createdAt }, token = '') {
         ${createdAt ? '<button class="btn btn-danger" type="button" data-mcp="revoke">Token\'ı iptal et</button>' : ''}
       </div>`
     : '<p class="card-body error">admin_mcp_token tablosu yok. Sunucuda php migrate.php komutunu çalıştır.</p>';
-  document.getElementById('mcp-content').innerHTML = `<section class="card"><h2 class="card-head is-blue">Admin MCP sunucusu</h2>${body}</section>`;
+  document.getElementById('mcp-content').innerHTML = `<section class="card"><h2 class="card-head on-blue">Admin MCP sunucusu</h2>${body}</section>`;
 }
 
 async function loadMcp() {

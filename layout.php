@@ -3,6 +3,8 @@
  * The page frame and the language of index.php, mcp-guide.php and privacy.php.
  */
 
+require_once __DIR__ . '/page-parts.php';
+
 const GUIDE_PATHS = ['tr' => '/mcp-kurulumu', 'en' => '/en/mcp-setup'];
 const PRIVACY_PATHS = ['tr' => '/gizlilik', 'en' => '/en/privacy'];
 
@@ -18,11 +20,6 @@ function t(string $key): string|array
     $texts ??= require __DIR__ . '/lang-' . LANGUAGE . '.php';
 
     return $texts[$key];
-}
-
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
 function asset_url(string $path): string
@@ -49,27 +46,7 @@ function redirect_to_page_path(string $path): void
 }
 
 /**
- * Sends the finished page, which is the same for every visitor, or only a 304 when the browser already has it.
- */
-function send_cacheable_page(string $html): void
-{
-    $hash = hash('sha256', $html);
-    header('Cache-Control: public, max-age=300');
-    header('Vary: Accept-Encoding');
-    header('ETag: W/"' . $hash . '"');
-    $known = trim($_SERVER['HTTP_IF_NONE_MATCH'] ?? '');
-
-    // Apache adds -gzip to the ETag of a compressed answer, and the browser sends it back that way.
-    if ($known === '*' || preg_match('~(^|,)\s*(W/)?"' . $hash . '(-gzip)?"\s*(,|$)~', $known)) {
-        http_response_code(304);
-        return;
-    }
-
-    echo $html;
-}
-
-/**
- * Prints everything before the content of the page. $paths holds the only address of the page in each language.
+ * Prints everything before the menu of the page. $paths holds the only address of the page in each language.
  *
  * A page that is not indexable must stay open in robots.txt, or a crawler cannot read its noindex.
  * $shareImage is the address of the cover image when it is not the common one.
@@ -78,11 +55,13 @@ function render_page_start(string $title, string $description, array $paths, boo
 {
     global $site_url;
 
+    // The page holds the theme of its visitor, and a stored copy would show an old one.
+    header('Cache-Control: no-store');
     $path = $paths[LANGUAGE];
     $otherLanguage = LANGUAGE === 'en' ? 'tr' : 'en';
     ?>
 <!DOCTYPE html>
-<html lang="<?php echo LANGUAGE; ?>">
+<html lang="<?php echo LANGUAGE; ?>"<?php echo theme_attribute(); ?>>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -109,7 +88,7 @@ function render_page_start(string $title, string $description, array $paths, boo
   <meta name="apple-mobile-web-app-title" content="Hermes WHOIS">
   <meta name="application-name" content="Hermes WHOIS">
   <meta name="msapplication-TileColor" content="#D4D0C8">
-  <meta name="theme-color" content="#D4D0C8">
+<?php render_theme_colors(); ?>
   <meta name="msapplication-TileImage" content="<?php echo asset_url('/images/mstile-144x144.png'); ?>">
   <meta name="msapplication-config" content="<?php echo e($site_url); ?>/images/browserconfig.xml">
 
@@ -123,6 +102,7 @@ function render_page_start(string $title, string $description, array $paths, boo
   <link rel="manifest" href="<?php echo e($site_url); ?>/images/site.webmanifest">
   <link rel="shortcut icon" href="<?php echo asset_url('/images/favicon.ico'); ?>">
   <link rel="stylesheet" href="<?php echo asset_url('/css/retro.css'); ?>">
+  <script src="<?php echo asset_url('/js/theme.js'); ?>" defer></script>
 </head>
 <body>
 <div class="portal">
@@ -130,17 +110,18 @@ function render_page_start(string $title, string $description, array $paths, boo
   <header class="site-head">
     <div class="brand">
       <a class="logo" href="<?php echo home_path(); ?>">Hermes WHOIS</a>
-      <span class="new-label"><?php echo e(t('new')); ?></span>
       <p class="slogan"><?php echo e(t('slogan')); ?></p>
     </div>
-    <p class="resolution"><?php echo implode('<br>', array_map('e', t('resolution'))); ?></p>
+    <p class="resolution"><?php echo e(t('resolution')); ?></p>
     <a class="btn" id="language-link" href="<?php echo e($paths[$otherLanguage]); ?>" hreflang="<?php echo $otherLanguage; ?>" lang="<?php echo $otherLanguage; ?>" aria-label="<?php echo e(t('other_language')); ?>"><?php echo strtoupper($otherLanguage); ?></a>
+<?php render_theme_button(t('theme_button')); ?>
     <details class="menu">
       <summary class="btn"><?php echo e(t('menu')); ?></summary>
       <nav aria-label="<?php echo e(t('mobile_menu')); ?>"><?php render_menu_items($path); ?></nav>
     </details>
   </header>
-    <?php
+<?php
+    render_ticker(t('ticker'), t('ticker_items'));
 }
 
 function home_path(): string

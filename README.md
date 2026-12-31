@@ -342,9 +342,12 @@ Yeni bir şema değişikliği için `migrations/` klasörüne sıradaki numarayl
 ├── mcp-guide.php           # MCP kurulum sayfası
 ├── privacy.php             # Gizlilik sayfası
 ├── layout.php              # Sayfaların ortak başlığı ve menüsü
+├── page-parts.php          # Site ile admin panelinin ortak parçaları (tema ve kayan yazı)
+├── theme.php               # Ziyaretçinin tema seçimini kaydeden adres
 ├── lang-tr.php             # Türkçe metinler
 ├── lang-en.php             # İngilizce metinler
 ├── js/app.js               # Sorguları gönderen ve sonucu gösteren script
+├── js/theme.js             # Tema düğmesi
 ├── css/retro.css           # Site ve admin panelinin görünümü
 ├── site-files.php          # robots.txt, sitemap.xml ve llms.txt
 ├── share-image.php         # Paylaşım görselleri

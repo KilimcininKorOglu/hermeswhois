@@ -5,9 +5,9 @@
 
 return [
     'other_language' => 'English',
-    'new' => 'YENİ!',
+    'theme_button' => 'Temayı değiştir',
     'slogan' => 'Her sitenin bir sahibi vardır. Sor, söyleyelim.',
-    'resolution' => ['En iyi 800x600', 'çözünürlükte görünür'],
+    'resolution' => 'En iyi 800x600 çözünürlükte görünür',
     'menu' => 'Menü',
     'mobile_menu' => 'Mobil menü',
     'main_menu' => 'Ana menü',
@@ -120,6 +120,7 @@ return [
         ],
         'Cookie kullanılır mı?' => [
             'PHPSESSID adında bir oturum cookie\'si kullanılır. Sorgu formunu başka sitelerin kötüye kullanmasına karşı korur.',
+            'Temayı değiştirirsen seçimin theme adlı bir cookie\'de 1 yıl saklanır.',
             'Sayfalarda reklam veya ziyaretçi takip kodu yoktur.',
         ],
     ],
@@ -181,8 +182,5 @@ return [
         'cached' => 'Kayıtlı sonuç, en çok {hours} saatlik.',
         'freeHeading' => '{domain} boşta!',
         'freeText' => 'Kayıt defterinde böyle bir alan adı yok. İstersen bir kayıt firmasından alabilirsin.',
-        'connecting' => 'Bağlantı kuruluyor. Yavaşsa suç modemde.',
-        'startTicker' => 'Kayan yazıyı başlat',
-        'stopTicker' => 'Kayan yazıyı durdur',
-    ],
+        'connecting' => 'Bağlantı kuruluyor. Yavaşsa suç modemde.',    ],
 ];

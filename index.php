@@ -116,21 +116,13 @@ $recentLookups = recent_lookups();
 
 // The result pages are endless and differ only by the domain, so search engines get only the lookup pages.
 render_page_start($pageTitle, t($pageType . '_description'), $pagePaths, $pageDomain === '', share_image_path($pageType, $pageDomain));
+render_site_nav($pagePaths[LANGUAGE]);
 ?>
-  <div class="ticker" id="ticker" tabindex="0" role="region" aria-label="<?php echo e(t('ticker')); ?>">
-    <ul class="ticker-track">
-<?php foreach (t('ticker_items') as $item): ?>
-      <li><?php echo e($item); ?></li>
-<?php endforeach; ?>
-    </ul>
-  </div>
-
-<?php render_site_nav($pagePaths[LANGUAGE]); ?>
 
   <div class="columns">
     <main class="col-main stack">
 
-      <section class="action-box">
+      <section class="action-box on-yellow">
         <h1><?php echo e($pageHeading); ?></h1>
         <nav class="segmented" aria-label="<?php echo e(t('lookup_type')); ?>">
           <a class="btn" data-type="whois" href="<?php echo home_path(); ?>"<?php echo $pageType === 'whois' ? ' aria-current="page"' : ''; ?>>WHOIS</a>
@@ -148,7 +140,7 @@ render_page_start($pageTitle, t($pageType . '_description'), $pagePaths, $pageDo
 
 <?php if ($pageDomain !== ''): ?>
       <div id="results" class="is-loading" aria-live="polite">
-        <noscript><p class="notice"><?php echo e(t('no_script')); ?></p></noscript>
+        <noscript><p class="notice on-yellow"><?php echo e(t('no_script')); ?></p></noscript>
         <section class="card">
           <h2 class="card-head"><?php echo e(t('script')[$pageType]['loading']); ?></h2>
           <div class="card-body"><p><?php echo e(t('script')['connecting']); ?></p><div class="progress" aria-hidden="true"></div></div>
@@ -200,7 +192,7 @@ render_page_start($pageTitle, t($pageType . '_description'), $pagePaths, $pageDo
     </aside>
 
     <aside class="col-side col-right" aria-label="<?php echo e(t('extras')); ?>">
-      <section class="promo" id="api">
+      <section class="promo on-orange" id="api">
         <h2><?php echo e(t('api_heading')); ?></h2>
         <p><?php echo e(t('api_text')); ?></p>
         <a class="btn btn-white" href="/api/v1/<?php echo $pageType; ?>?domain=example.com"><?php echo e(t('api_button')); ?></a>
@@ -225,7 +217,6 @@ render_page_start($pageTitle, t($pageType . '_description'), $pagePaths, $pageDo
   <footer class="site-foot">
 <?php render_credit(); ?>
 <?php render_privacy_link(); ?>
-    <button class="btn ticker-switch" type="button" id="ticker-switch"><?php echo e(t('script')['stopTicker']); ?></button>
   </footer>
 </div>
 

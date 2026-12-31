@@ -32,6 +32,7 @@ RewriteRule ^share/(home)\.png$ share-image.php?type=$1 [L]
 RewriteRule ^en/share/(home)\.png$ share-image.php?lang=en&type=$1 [L]
 RewriteRule ^share/(whois|ssl)/([^/]+)\.png$ share-image.php?type=$1&domain=$2 [B,L]
 RewriteRule ^en/share/(whois|ssl)/([^/]+)\.png$ share-image.php?lang=en&type=$1&domain=$2 [B,L]
+RewriteRule ^theme/?$ theme.php [L]
 RewriteRule ^mcp/?$ mcp.php [L]
 RewriteRule ^mcp/admin/?$ admin-mcp.php [L]
 

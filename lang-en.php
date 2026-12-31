@@ -5,9 +5,9 @@
 
 return [
     'other_language' => 'Türkçe',
-    'new' => 'NEW!',
+    'theme_button' => 'Change theme',
     'slogan' => 'Every site has an owner. Ask us who.',
-    'resolution' => ['Best viewed', 'at 800x600'],
+    'resolution' => 'Best viewed at 800x600',
     'menu' => 'Menu',
     'mobile_menu' => 'Mobile menu',
     'main_menu' => 'Main menu',
@@ -120,6 +120,7 @@ return [
         ],
         'Are there cookies?' => [
             'The site uses one session cookie, PHPSESSID. It protects the lookup form from misuse by other sites.',
+            'If you change the theme, a cookie named theme keeps your choice for 1 year.',
             'The pages hold no advertising and no visitor tracking code.',
         ],
     ],
@@ -180,8 +181,5 @@ return [
         'cached' => 'Saved result, up to {hours} hours old.',
         'freeHeading' => '{domain} is free!',
         'freeText' => 'The registry has no such domain. You can buy it from a registrar.',
-        'connecting' => 'Connecting. If it is slow, blame the modem.',
-        'startTicker' => 'Start the scrolling text',
-        'stopTicker' => 'Stop the scrolling text',
-    ],
+        'connecting' => 'Connecting. If it is slow, blame the modem.',    ],
 ];
