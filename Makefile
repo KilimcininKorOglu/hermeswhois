@@ -3,7 +3,7 @@ lint:
 	@for file in *.php; do php -l "$$file" || exit 1; done
 	lizard -C 10 -w *.php js/*.js
 
-# Needs Docker. It starts its own MySQL 9 and MariaDB 11.4 and removes them at the end.
+# Needs Docker. It starts its own MySQL 9 and MariaDB 11.8 and removes them at the end.
 test-migrations:
 	bash .github/tests/migrations.sh
 

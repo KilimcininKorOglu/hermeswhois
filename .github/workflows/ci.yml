@@ -42,7 +42,7 @@ jobs:
             fi
           fi
 
-      - name: Test the migrations and the image on MySQL 9 and MariaDB 11.4
+      - name: Test the migrations and the image on MySQL 9 and MariaDB 11.8
         run: make test-migrations
 
   deploy:

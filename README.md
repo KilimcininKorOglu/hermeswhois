@@ -213,7 +213,7 @@ Bir `DB_*` değeri boşsa `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSW
 
 ## Canlıya Alma
 
-`docker-compose.yml` yerel geliştirme içindir, içindeki parolalar herkese açıktır. Canlı sunucuda aynı `Dockerfile` ile build edin. Container `8080` portunu dinler ve bir MySQL 9 veya MariaDB 11.4 veritabanı ister.
+`docker-compose.yml` yerel geliştirme içindir, içindeki parolalar herkese açıktır. Canlı sunucuda aynı `Dockerfile` ile build edin. Container `8080` portunu dinler ve bir MariaDB 11.8 veya MySQL 9 veritabanı ister.
 
 1. `SITE_URL` değerine sitenin gerçek adresini yazın, örneğin `https://whois.example.com`.
 2. `DEBUG` değerini `false` yapın.
@@ -338,7 +338,7 @@ ALTER TABLE whois_archive DROP COLUMN DomainStatusTimestamp;
 | Komut                  | Açıklama                                                                              |
 |:-----------------------|:--------------------------------------------------------------------------------------|
 | `make lint`            | PHP syntax, PHP ve JavaScript fonksiyon karmaşıklığı. `php` ve `lizard` gerekir       |
-| `make test-migrations` | Image'ı, migrasyonları ve sayfaları MySQL 9 ve MariaDB 11.4 ile dener. Docker gerekir |
+| `make test-migrations` | Image'ı, migrasyonları ve sayfaları MariaDB 11.8 ve MySQL 9 ile dener. Docker gerekir |
 | `make update-suffixes` | Alan adı uzantılarının listesini yeniler (`public_suffix_list.dat`)                   |
 | `make update-rdap`     | RDAP sunucularının listesini yeniler (`rdap_servers.json`)                            |
 

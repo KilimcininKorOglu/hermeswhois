@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the image against MySQL 9 (production) and MariaDB 11.4 (development).
+# Runs the image against MariaDB 11.8 and MySQL 9.
 #
 # On both engines an empty database and a database of the first version must end with the same schema, no lookup may
 # be lost, a second start must change nothing, a broken migration must stop the start, and the site must answer.
@@ -140,7 +140,7 @@ docker build -q -t "$IMAGE" . >/dev/null
 start=$(docker inspect -f '{{index .Config.Cmd 2}}' "$IMAGE")
 docker network create "$RUN" >/dev/null
 start_database mysql mysql:9
-start_database mariadb mariadb:11.4
+start_database mariadb mariadb:11.8
 
 for engine in mysql mariadb; do
     wait_for_database "$engine"

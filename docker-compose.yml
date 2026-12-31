@@ -58,9 +58,11 @@ services:
       start_period: 600s
 
   hermeswhois-db:
-    image: mariadb:11.4
+    image: mariadb:11.8
     container_name: hermeswhois-db
     environment:
+      # Upgrades the system tables of an older data directory at the start.
+      MARIADB_AUTO_UPGRADE: "1"
       MARIADB_ROOT_PASSWORD: root
       MARIADB_DATABASE: hermeswhois
       MARIADB_USER: hermes
