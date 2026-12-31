@@ -617,7 +617,7 @@ function admin_log_rows(mysqli $conn, int $limit, string $type = 'all', string $
     $values = [$type, $domain, $domain, $dateFrom, $dateTo, $fullIp, admin_mask_ip($fullIp), $fullIp, $ipPart, $ipPart, $limit];
 
     $stmt = $conn->prepare($names !== null && $names <= ADMIN_DOMAIN_MATCHES ? ADMIN_LOGS_BY_NAME_SQL : ADMIN_LOGS_SQL);
-    $stmt->bind_param('ssssssssssissssssssssii',...[...$values, ...$values, $limit]);
+    $stmt->bind_param('ssssssssssissssssssssii', ...[...$values, ...$values, $limit]);
     $stmt->execute();
     $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
