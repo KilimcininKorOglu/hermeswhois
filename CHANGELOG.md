@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.3] - 2026-12-31
+
+### Added
+
+- The admin panel and the admin MCP server show the full IP address of a visitor. A search for a full address returns only the lookups of that address.
+
+### Changed
+
+- The privacy page no longer says that the last part of the IP address is hidden from the administrator.
+- The Compose file uses MariaDB 11.8 and upgrades an existing local database at the start. The tests cover MariaDB 11.8 and MySQL 9.
+- The README describes the themes, the version numbers, the HTTP codes of the API errors and what a proxy must do with cookies.
+- `make lint` checks the complexity of every script.
+
 ## [2.0.2] - 2026-12-31
 
 ### Added
